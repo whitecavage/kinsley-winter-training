@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kinsley's winter break training</title>
-<meta name="claude:search" content="A three-week winter break track training plan for one 400m athlete, laid out as week tabs and day cards with target splits and rest. The athlete taps rep dots or types a time for each rep to see it against the target, taps quick check-ins for feel, weather, surface and pain, opens each day as a collapsible card, builds a copyable log of each session for the coach, and reviews a running history of results, and uses a built-in rest timer. Black and white with purple and gold accents, similar to a coach's printed practice sheet or a training log app.">
+<title>Winter break training plan</title>
+<meta name="claude:search" content="A three-week winter break track training plan for a 400m athlete, personalized with the name they enter, laid out as week tabs and day cards with target splits and rest. The athlete taps rep dots or types a time for each rep to see it against the target, taps quick check-ins for feel, weather, surface and pain, opens each day as a collapsible card, builds a copyable log of each session for the coach, and reviews a running history of results, and uses a built-in rest timer. Black and white with purple and gold accents, similar to a coach's printed practice sheet or a training log app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -31,6 +31,7 @@ header{background:#000;color:#fff;border-bottom:4px solid var(--gold);background
 header .wrap{padding-top:28px;padding-bottom:18px}
 header h1{font-size:clamp(34px,8vw,48px)}
 header p{margin:6px 0 0;opacity:.92}
+.who{background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:999px;padding:4px 12px;min-height:32px;font-size:13px;margin-left:4px;white-space:nowrap}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
 .tab{background:rgba(255,255,255,.1);border:2px solid transparent;border-radius:12px;padding:10px 8px;text-align:left;min-height:64px;color:#fff}
 .tab b{display:block;font-family:"Barlow Condensed";font-size:22px}
@@ -43,8 +44,8 @@ header p{margin:6px 0 0;opacity:.92}
 </style>
 <header>
   <div class="wrap">
-    <h1>Kinsley's winter break plan</h1>
-    <p>4 sessions a week · Dec 13 – Jan 2 · tap the dots as you finish each rep</p>
+    <h1 id="ttl">Your winter break plan</h1>
+    <p>4 sessions a week · Dec 13 – Jan 2 · tap the dots as you finish each rep <button class="who" id="who" type="button">Change name</button></p>
     <div class="tabs" role="tablist" id="tabs"></div>
   </div>
 </header>
@@ -155,6 +156,27 @@ dt{font-weight:600}dd{margin:0;color:var(--mute)}
 .tc button{border:0;border-radius:999px;min-height:44px;padding:0 14px;font-weight:600;background:rgba(255,255,255,.16);color:#fff}
 .tc .go{background:var(--gold);color:#000}
 </style>
+<style>
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:grid;place-items:center;padding:16px;z-index:50}
+.modal[hidden]{display:none}
+.mbox{background:var(--card);color:var(--ink);border-radius:16px;border-top:6px solid var(--gold);padding:22px;width:min(420px,100%)}
+.mbox h2{font-size:30px}.mbox p{color:var(--mute);margin:8px 0 16px}
+.mbox label{display:block;font-weight:600;margin-bottom:6px}
+.mbox input{width:100%;font:16px Barlow,sans-serif;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.mbox input:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.merr{color:var(--acct);font-size:14px;min-height:20px;margin:6px 0 0}
+</style>
+<div class="modal" id="nm" role="dialog" aria-modal="true" aria-labelledby="nmh" hidden>
+  <form class="mbox" id="nmf" novalidate>
+    <h2 id="nmh">Welcome! What's your name?</h2>
+    <p>It goes on your plan and on every log you send to Coach.</p>
+    <label for="nmi">Your name</label>
+    <input id="nmi" autocomplete="name" maxlength="40" placeholder="First and last name">
+    <p class="merr" id="nme"></p>
+    <button class="lbtn" type="submit">Start my plan</button><button class="lbtn sec" type="button" id="nmc" hidden>Cancel</button>
+  </form>
+</div>
+
 <div class="timer" id="timer" aria-live="polite">
   <div class="in">
     <div class="clock" id="clock">1:30</div>
@@ -242,7 +264,7 @@ function parts(wn,di,bi){const b=WEEKS[wn-1].days[di].blocks[bi];return (b.parts
  const ns=ts.map(num).filter(n=>n!==null),avg=ns.length?ns.reduce((a,c)=>a+c,0)/ns.length:null,g=b.tgt?b.tgt[pi]:null;
  return {pl,ts,ns,avg,g,unit:b.unit}})}
 function hasData(wn,di){if(["done","note","feel","wx","surf","pain"].some(q=>st[`${wn}-${di}-${q}`]))return true;return Object.keys(st).some(k=>k.startsWith(`${wn}-${di}-`)&&/-\d+-\d+$|-t\d+$/.test(k)&&st[k])}
-function dayLog(wn,di){const w=WEEKS[wn-1],d=w.days[di],L=[`Kinsley — Week ${wn}, Day ${di+1}: ${d.t} (${d.s})`,`Date: ${st[`${wn}-${di}-done-at`]?nice(st[`${wn}-${di}-done-at`]):"not finished yet"}`];
+function dayLog(wn,di){const w=WEEKS[wn-1],d=w.days[di],L=[`${name.trim()||"Athlete"} — Week ${wn}, Day ${di+1}: ${d.t} (${d.s})`,`Date: ${st[`${wn}-${di}-done-at`]?nice(st[`${wn}-${di}-done-at`]):"not finished yet"}`];
  d.blocks.forEach((b,bi)=>{if(!b.parts){let n=0;for(let r=0;r<b.reps;r++)if(st[`${wn}-${di}-${bi}-${r}`])n++;L.push(`${b.h}: ${n}/${b.reps} done`);return}
   parts(wn,di,bi).forEach(p=>{if(p.unit){L.push(`${b.h}: ${p.ts[0]?p.ts[0]+" min":"not logged"}`);return}
    L.push(`${b.h}${p.pl!=="Time"?" — "+p.pl:""} (target ${p.g}): ${p.ts.map(t=>t||"—").join(", ")}`+(p.avg!==null?` | avg ${r2(p.avg)} (${gap(p.avg-p.g)})`:""))})});
@@ -293,6 +315,18 @@ function start(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)
 function setTimer(s,l,go){stop();len=left=s;C.textContent=fmt(s);L.textContent=l;T.classList.remove("ring");if(go)start()}
 G.addEventListener("click",()=>iv?(stop(),left=Math.max(0,Math.round((end-Date.now())/1000))):start());
 document.getElementById("treset").addEventListener("click",()=>setTimer(len,L.textContent.startsWith("Rest's")?"Rest timer":L.textContent,false));
+/* athlete name: kept apart from workout data so "Clear all" doesn't erase it */
+const NK="athlete-name",nm=document.getElementById("nm"),nmi=document.getElementById("nmi"),nme=document.getElementById("nme"),nmc=document.getElementById("nmc");
+let name="";try{name=localStorage.getItem(NK)||""}catch(e){}
+function applyName(){const f=name.trim().split(/\s+/)[0]||"",t=f?`${f}'s winter break plan`:"Your winter break plan";document.getElementById("ttl").textContent=t;document.title=t}
+function askName(){nm.hidden=false;nmi.value=name;nme.textContent="";nmc.hidden=!name;setTimeout(()=>nmi.focus(),50)}
+document.getElementById("nmf").addEventListener("submit",e=>{e.preventDefault();const v=nmi.value.trim().replace(/\s+/g," ");
+ if(!v){nme.textContent="Type your name to continue.";nmi.focus();return}
+ name=v;try{localStorage.setItem(NK,v)}catch(e){}applyName();nm.hidden=true;document.getElementById("who").focus()});
+nmc.addEventListener("click",()=>{nm.hidden=true});
+nm.addEventListener("keydown",e=>{if(e.key==="Escape"&&name)nm.hidden=true});
+document.getElementById("who").addEventListener("click",askName);
+applyName();if(!name)askName();
 render();
 }
 </script>
