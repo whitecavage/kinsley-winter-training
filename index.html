@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Winter break training</title>
-<meta name="claude:search" content="A three-week winter break track training plan for a 400m athlete, personalized with the name they enter, laid out as week tabs and day cards with target splits and rest. The athlete taps rep dots or types a time for each rep to see it against the target, taps quick check-ins for feel, weather, surface and pain, opens each day as a collapsible card, builds a copyable log of each session for the coach, and reviews a running history of results, and uses a built-in rest timer. Black and white with purple and gold accents, similar to a coach's printed practice sheet or a training log app.">
+<meta name="claude:search" content="A three-week winter break track training plan for a 400m athlete, personalized with the name they enter, laid out as week tabs and day cards with target splits and rest. The athlete taps rep dots or types a time for each rep to see it against the target, taps quick check-ins for feel, weather, surface and pain, opens each day as a collapsible card, asks about equipment such as starting blocks before workouts that depend on it, builds a copyable log of each session for the coach, and reviews a running history of results, and uses a built-in rest timer. Black and white with purple and gold accents, similar to a coach's printed practice sheet or a training log app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -179,6 +179,24 @@ dt{font-weight:600}dd{margin:0;color:var(--mute)}
   </form>
 </div>
 
+<style>
+.copts{display:grid;gap:10px;margin:4px 0 14px}
+.copt{display:block;text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;min-height:56px}
+.copt b{display:block;font-size:17px}.copt span{color:var(--mute);font-size:15px}
+.copt[aria-pressed=true]{border-color:var(--track)}
+.copt:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.setup{font-size:15px;margin:4px 0 8px}
+.chg{background:none;border:0;color:var(--acct);font-weight:600;text-decoration:underline;padding:6px 4px;min-height:32px}
+</style>
+<div class="modal" id="cm" role="dialog" aria-modal="true" aria-labelledby="cmh" hidden>
+  <div class="mbox">
+    <h2 id="cmh">Before you start</h2>
+    <p id="cmq"></p>
+    <div class="copts" id="cmo"></div>
+    <button class="lbtn sec" type="button" id="cmc" hidden>Cancel</button>
+  </div>
+</div>
+
 <div class="timer" id="timer" aria-live="polite">
   <div class="in">
     <div class="clock" id="clock">1:30</div>
@@ -195,7 +213,7 @@ const WEEKS=[
    {h:"5 × 300m",meta:[["Target","49"],["Rest","4–5 min"]],reps:5,parts:["Time"],tgt:[49],timers:[[270,"4:30 rest"]]},
    {h:"5 × 100m",meta:[["Target","14"],["Rest","walk back"]],reps:5,parts:["Time"],tgt:[14]}]},
   {t:"Acceleration",s:"Short and explosive",blocks:[
-   {h:"10 × 30m acceleration",reps:10,alt:"Have blocks? Do 7 × 15–20m block starts instead."}]},
+   {h:"Acceleration",choose:{q:"Do you have starting blocks today?",o:[{v:"no",l:"No blocks",h:"10 × 30m acceleration",reps:10},{v:"yes",l:"Yes, I have blocks",h:"7 × 15–20m block starts",reps:7}]}}]},
   {t:"Tempo",s:"Long sprints do all 10",blocks:[
    {h:"10 × 200m tempo",meta:[["Target","37"],["Rest","90 sec"]],reps:10,parts:["Time"],tgt:[37],timers:[[90,"90 sec rest"]]}]},
   {t:"Long run",s:"Easy pace",blocks:[{h:"25–30 minutes",reps:1,parts:["Minutes"],unit:"min"}]}]},
@@ -203,7 +221,7 @@ const WEEKS=[
   {t:"Workout",s:"Broken 500s",blocks:[
    {h:"4 sets of 250 + 250",meta:[["1st 250","41"],["2nd 250","39–40"]],note:"90 sec between the two 250s. 5–8 min between sets.",reps:4,parts:["1st 250","2nd 250"],tgt:[41,40],timers:[[90,"90 sec between 250s"],[360,"6 min between sets"]]}]},
   {t:"Acceleration",s:"Starts",blocks:[
-   {h:"10 × 30m standing starts",reps:10,alt:"Have blocks? Do 5–8 × 30m from blocks instead."}]},
+   {h:"Starts",choose:{q:"Do you have starting blocks today?",o:[{v:"no",l:"No blocks",h:"10 × 30m standing starts",reps:10},{v:"yes",l:"Yes, I have blocks",h:"5–8 × 30m from blocks",reps:8,opt:[5,6,7],note:"Reps 6–8 are optional (dashed)."}]}}]},
   {t:"Tempo",s:"Long sprints do all 10",blocks:[
    {h:"10 × 200m tempo",meta:[["Target","37"],["Rest","90 sec"]],reps:10,parts:["Time"],tgt:[37],timers:[[90,"90 sec rest"]]}]},
   {t:"Long run",s:"Easy pace",blocks:[{h:"35 minutes",reps:1,parts:["Minutes"],unit:"min"}]}]},
@@ -211,7 +229,7 @@ const WEEKS=[
   {t:"Workout",s:"Broken 400s",blocks:[
    {h:"4–5 sets of 200 + 200",meta:[["1st 200","28–30"],["2nd 200","sub 30"]],note:"90 sec between the two 200s. At least 8 min between sets. 5th set is optional (dashed).",reps:5,opt:[4],parts:["1st 200","2nd 200"],tgt:[30,30],timers:[[90,"90 sec between 200s"],[480,"8 min between sets"]],flag:"Your initials aren't on the sheet this week. These are Madison's group splits, which you shared in Week 2. Check with Coach."}]},
   {t:"Acceleration",s:"Starts",blocks:[
-   {h:"10 × 30m from blocks",reps:10,alt:"No blocks? Do standing starts, like Week 2.",flag:"The sheet only lists blocks this week. The standing-start option is carried over from Week 2."}]},
+   {h:"Starts",choose:{q:"Do you have starting blocks today?",o:[{v:"yes",l:"Yes, I have blocks",h:"10 × 30m from blocks",reps:10},{v:"no",l:"No blocks",h:"10 × 30m standing starts",reps:10,flag:"The sheet only lists blocks this week. The standing-start option is carried over from Week 2."}]}}]},
   {t:"Tempo",s:"Long sprints do all 10",blocks:[
    {h:"10 × 200m tempo",meta:[["Target","37"],["Rest","90 sec"]],reps:10,parts:["Time"],tgt:[37],timers:[[90,"90 sec rest"]]}]},
   {t:"Long run",s:"Easy pace",blocks:[{h:"45 minutes",reps:1,parts:["Minutes"],unit:"min"}]}]}
@@ -220,7 +238,7 @@ const KEY="kinsley-break-v1";
 let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
-const prog=w=>{let tot=0,on=0;w.days.forEach((d,di)=>d.blocks.forEach((b,bi)=>{for(let r=0;r<b.reps;r++){if((b.opt||[]).includes(r))continue;tot++;if(st[`${w.n}-${di}-${bi}-${r}`])on++}}));return tot?on/tot:0};
+const prog=w=>{let tot=0,on=0;w.days.forEach((d,di)=>d.blocks.forEach((b0,bi)=>{const b=eff(w.n,di,bi,true);for(let r=0;r<b.reps;r++){if((b.opt||[]).includes(r))continue;tot++;if(st[`${w.n}-${di}-${bi}-${r}`])on++}}));return tot?on/tot:0};
 function pickDefault(){const t=new Date(),y=t.getFullYear(),m=t.getMonth(),d=t.getDate();
  if(m===11&&d>=20&&d<=26)return 2;if((m===11&&d>=27)||(m===0&&d<=2))return 3;return 1}
 let cur=+(location.hash.match(/^#week-([123])$/)||[])[1]||pickDefault();
@@ -228,7 +246,9 @@ function renderTabs(){document.getElementById("tabs").innerHTML=WEEKS.map(w=>`<b
 function renderDays(){const w=WEEKS[cur-1];
  document.getElementById("days").innerHTML=w.days.map((d,di)=>{const dk=`${w.n}-${di}-done`;
   return `<article class="day ${st[dk]?"is-done":""} ${exp.has(`${w.n}-${di}`)?"open":""}"><div class="dh"><button class="dht" data-x="${w.n}-${di}" aria-expanded="${exp.has(`${w.n}-${di}`)}"><div class="num">${di+1}</div><h2>${d.t}<small>${st[dk+"-at"]&&st[dk]?"Completed "+esc(nice(st[dk+"-at"])):d.s}</small></h2><span class="chev" aria-hidden="true">▾</span></button><button class="done" data-k="${dk}">${st[dk]?"Done ✓":"Mark done"}</button></div>`+
-  d.blocks.map((b,bi)=>`<div class="blk"><h3>${b.h}</h3>`+
+  d.blocks.map((b0,bi)=>{const b=eff(w.n,di,bi),cid=`${w.n}-${di}-${bi}`;
+   if(b.pending)return `<div class="blk"><h3>${b.h}</h3><p class="note">${b.choose.q} Your answer sets the reps and goes in your log.</p><button class="lbtn" data-choose="${cid}">Choose your setup</button></div>`;
+   return `<div class="blk"><h3>${b.h}</h3>`+(b.chosen?`<p class="setup">Setup: <b>${b.chosen.l}</b> <button class="chg" data-choose="${cid}">Change</button></p>`:"")+
    (b.meta?`<div class="meta">${b.meta.map(([l,v])=>`<div>${l} <b>${v}</b></div>`).join("")}</div>`:"")+
    (b.note?`<p class="note">${b.note}</p>`:"")+(b.alt?`<p class="alt">${b.alt}</p>`:"")+
    (b.parts?`<p class="hint">${b.unit?"Log your run time in minutes.":"Log each time in seconds, e.g. 48.6 — it checks off the rep."}</p><div class="reps">${Array.from({length:b.reps},(_,r)=>{const k=`${w.n}-${di}-${bi}-${r}`;
@@ -236,10 +256,24 @@ function renderDays(){const w=WEEKS[cur-1];
       return `<label>${b.parts.length>1||b.unit?pl:""}<input inputmode="decimal" autocomplete="off" data-t="${tk}" data-k="${k}" data-g="${b.tgt?b.tgt[pi]:""}" value="${esc(v)}" placeholder="${b.unit?"min":(b.tgt?b.tgt[pi]:"")}" aria-label="Rep ${r+1} ${pl}"></label>${b.tgt?`<span class="dl ${d.c}">${d.t}</span>`:""}`}).join("")}</div>`}).join("")}</div>`
    :`<div class="dots">${Array.from({length:b.reps},(_,r)=>dot(`${w.n}-${di}-${bi}-${r}`,r,b)).join("")}</div>`)+
    (b.timers||[]).map(([s,l])=>`<button class="tbtn" data-s="${s}" data-l="${l}">⏱ ${l}</button>`).join("")+
-   (b.flag?`<p class="flag">${b.flag}</p>`:"")+`</div>`).join("")+
+   (b.flag?`<p class="flag">${b.flag}</p>`:"")+`</div>`}).join("")+
   `<div class="log">${checkin(`${w.n}-${di}`)}<label for="n-${w.n}-${di}">Anything else? (optional)</label><textarea id="n-${w.n}-${di}" data-n="${w.n}-${di}-note" placeholder="What felt off, questions for Coach">${esc(st[`${w.n}-${di}-note`]||"")}</textarea>`+
   `<button class="lbtn" data-log="${w.n}-${di}">${st[dk]?"Update log for Coach":"Finish & create log for Coach"}</button>`+
   (open===`${w.n}-${di}`?`<pre class="out">${esc(dayLog(w.n,di))}</pre><button class="lbtn sec" data-copy="${w.n}-${di}">Copy log</button>`:"")+`</div></article>`}).join("")}
+function eff(wn,di,bi,fb){const b=WEEKS[wn-1].days[di].blocks[bi];if(!b.choose)return b;
+ const o=b.choose.o.find(x=>x.v===st[`${wn}-${di}-${bi}-var`]);
+ if(o)return {...b,...o,chosen:o};return fb?{...b,...b.choose.o[0]}:{...b,reps:0,pending:true}}
+function pendingIn(wn,di){return WEEKS[wn-1].days[di].blocks.findIndex((b,bi)=>eff(wn,di,bi).pending)}
+const cm=document.getElementById("cm");let cfor=null;
+function askChoice(cid){const [wn,di,bi]=cid.split("-").map(Number),b=WEEKS[wn-1].days[di].blocks[bi],cur=st[cid+"-var"];cfor=cid;
+ document.getElementById("cmq").textContent=b.choose.q;
+ document.getElementById("cmo").innerHTML=b.choose.o.map(o=>`<button class="copt" type="button" data-v="${o.v}" aria-pressed="${o.v===cur}"><b>${o.l}</b><span>${o.h}</span></button>`).join("");
+ document.getElementById("cmc").hidden=!cur;cm.hidden=false;setTimeout(()=>{const f=cm.querySelector(".copt");if(f)f.focus()},50)}
+cm.addEventListener("click",e=>{const o=e.target.closest(".copt");if(o&&cfor){const k=cfor+"-var";
+  if(st[k]&&st[k]!==o.dataset.v)Object.keys(st).forEach(x=>{if(new RegExp("^"+cfor+"-\\d+$").test(x))delete st[x]});
+  st[k]=o.dataset.v;save();cm.hidden=true;const id=cfor.split("-").slice(0,2).join("-");exp.add(id);render();cfor=null;return}
+ if(e.target.closest("#cmc"))cm.hidden=true});
+cm.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.getElementById("cmc").hidden)cm.hidden=true});
 function dot(k,r,b){return `<button class="dot ${st[k]?"on":""} ${(b.opt||[]).includes(r)?"opt":""}" data-k="${k}" aria-pressed="${!!st[k]}" aria-label="Rep ${r+1}">${b.reps===1?"✓":r+1}</button>`}
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function delta(v,g){const n=parseFloat(String(v).replace(",",".")),t=parseFloat(g);if(!v||isNaN(n)||isNaN(t))return{c:"",t:""};const d=Math.round((n-t)*100)/100;return d<=0?{c:"ok",t:d<0?d.toFixed(2).replace(/\.?0+$/,""):"on pace"}:{c:"slow",t:"+"+d.toFixed(2).replace(/\.?0+$/,"")}}
@@ -267,7 +301,8 @@ function parts(wn,di,bi){const b=WEEKS[wn-1].days[di].blocks[bi];return (b.parts
  return {pl,ts,ns,avg,g,unit:b.unit}})}
 function hasData(wn,di){if(["done","note","feel","wx","surf","pain"].some(q=>st[`${wn}-${di}-${q}`]))return true;return Object.keys(st).some(k=>k.startsWith(`${wn}-${di}-`)&&/-\d+-\d+$|-t\d+$/.test(k)&&st[k])}
 function dayLog(wn,di){const w=WEEKS[wn-1],d=w.days[di],L=[`${name.trim()||"Athlete"} — Week ${wn}, Day ${di+1}: ${d.t} (${d.s})`,`Date: ${st[`${wn}-${di}-done-at`]?nice(st[`${wn}-${di}-done-at`]):"not finished yet"}`];
- d.blocks.forEach((b,bi)=>{if(!b.parts){let n=0;for(let r=0;r<b.reps;r++)if(st[`${wn}-${di}-${bi}-${r}`])n++;L.push(`${b.h}: ${n}/${b.reps} done`);return}
+ d.blocks.forEach((b0,bi)=>{const b=eff(wn,di,bi);if(b.pending){L.push(`${b.h}: setup not chosen`);return}
+  if(!b.parts){let n=0;for(let r=0;r<b.reps;r++)if(st[`${wn}-${di}-${bi}-${r}`])n++;L.push(`${b.h}${b.chosen?" ("+b.chosen.l.toLowerCase()+")":""}: ${n}/${b.reps} done`);return}
   parts(wn,di,bi).forEach(p=>{if(p.unit){L.push(`${b.h}: ${p.ts[0]?p.ts[0]+" min":"not logged"}`);return}
    L.push(`${b.h}${p.pl!=="Time"?" — "+p.pl:""} (target ${p.g}): ${p.ts.map(t=>t||"—").join(", ")}`+(p.avg!==null?` | avg ${r2(p.avg)} (${gap(p.avg-p.g)})`:""))})});
  L.push(...checkinText(`${wn}-${di}`));
@@ -288,12 +323,14 @@ function copy(text,btn,pre){if(pre){pre.textContent=text;pre.hidden=false}
 function render(){renderTabs();renderDays();renderHist()}
 document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;cur=+b.dataset.w;location.hash="week-"+cur;render()});
 window.addEventListener("hashchange",()=>{const m=location.hash.match(/^#week-([123])$/);if(m){cur=+m[1];render()}});
-document.getElementById("days").addEventListener("click",e=>{const x=e.target.closest(".dht");if(x){const id=x.dataset.x;exp.has(id)?exp.delete(id):exp.add(id);renderDays();const n=document.querySelector(`.dht[data-x="${id}"]`);if(n)n.focus();return}
+document.getElementById("days").addEventListener("click",e=>{const x=e.target.closest(".dht");if(x){const id=x.dataset.x;exp.has(id)?exp.delete(id):exp.add(id);renderDays();
+  if(exp.has(id)){const [wn,di]=id.split("-").map(Number),pb=pendingIn(wn,di);if(pb>=0){askChoice(`${id}-${pb}`);return}}const n=document.querySelector(`.dht[data-x="${id}"]`);if(n)n.focus();return}
  const b=e.target.closest(".dot,.done");if(b){const k=b.dataset.k;st[k]=!st[k];if(b.classList.contains("done")&&st[k]&&!st[k+"-at"])st[k+"-at"]=today();save();render();return}
  const c=e.target.closest(".chip");if(c){const k=`${c.dataset.id}-${c.dataset.q}`,v=c.dataset.v;
   if(c.dataset.q==="loc"){const s=new Set((st[k]||"").split(",").filter(Boolean));s.has(v)?s.delete(v):s.add(v);if(s.size)st[k]=[...s].join(",");else delete st[k]}
   else{if(st[k]===v)delete st[k];else st[k]=v;if(c.dataset.q==="pain"&&st[k]!=="Mild"&&st[k]!=="Moderate"&&st[k]!=="Sharp")delete st[`${c.dataset.id}-loc`]}
   save();renderDays();renderHist();const n=document.querySelector(`.chip[data-id="${c.dataset.id}"][data-q="${c.dataset.q}"][data-v="${v}"]`);if(n)n.focus();return}
+ const ch=e.target.closest("[data-choose]");if(ch){askChoice(ch.dataset.choose);return}
  const lg=e.target.closest("[data-log]");if(lg){const id=lg.dataset.log,k=id+"-done";st[k]=true;if(!st[k+"-at"])st[k+"-at"]=today();open=id;save();render();const p=document.querySelector(`[data-copy="${id}"]`);if(p&&p.scrollIntoView)p.scrollIntoView({block:"nearest"});return}
  const cp=e.target.closest("[data-copy]");if(cp){const [wn,di]=cp.dataset.copy.split("-").map(Number);copy(dayLog(wn,di),cp,cp.previousElementSibling);return}
  const t=e.target.closest(".tbtn");if(t)setTimer(+t.dataset.s,t.dataset.l,true)});
